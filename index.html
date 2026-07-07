@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tempo de Conversão: Lead → Venda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy: #14213d;
+    --navy-soft: #223255;
+    --paper: #f5f6f8;
+    --card: #ffffff;
+    --line: #e3e6ec;
+    --ink: #1a2033;
+    --ink-soft: #5b6478;
+    --teal: #2b7a78;
+    --teal-soft: #d9ede9;
+    --amber: #c4791f;
+    --amber-soft: #f6e6d2;
+    --coral: #b5473e;
+    --coral-soft: #f6e0dd;
+    --blue: #3e6ae1;
+    --blue-soft: #e2e9fb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Manrope', -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:36px 28px 60px;}
+
+  header.top{
+    background:var(--navy);
+    color:#fff;
+    padding:34px 28px;
+    border-radius:14px;
+    margin-bottom:22px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.top::after{
+    content:"";
+    position:absolute;
+    right:-60px;top:-60px;
+    width:220px;height:220px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(43,122,120,0.35), transparent 70%);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#9fb3d9;
+    margin:0 0 10px;
+  }
+  h1{
+    margin:0 0 8px;
+    font-size:30px;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    max-width:640px;
+  }
+  .sub{
+    color:#c3ccdf;
+    font-size:15px;
+    max-width:600px;
+    line-height:1.5;
+    margin:0;
+  }
+
+  .kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:12px;
+    margin-bottom:24px;
+  }
+  .kpi{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 14px;
+  }
+  .kpi .label{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .kpi .value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:24px;
+    font-weight:600;
+    color:var(--navy);
+  }
+  .kpi .value span{font-size:13px;font-weight:500;color:var(--ink-soft);}
+  .kpi.accent .value{color:var(--teal);}
+
+  section{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:26px 26px 22px;
+    margin-bottom:22px;
+  }
+  .sec-title{
+    font-size:18px;
+    font-weight:700;
+    margin:0 0 4px;
+    color:var(--navy);
+  }
+  .sec-desc{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+    line-height:1.5;
+    max-width:760px;
+  }
+
+  .callout{
+    background:var(--blue-soft);
+    border:1px solid #c7d4f5;
+    border-radius:12px;
+    padding:16px 18px;
+    font-size:13.5px;
+    color:#233a72;
+    line-height:1.6;
+    margin-bottom:22px;
+  }
+  .callout b{color:var(--navy);}
+
+  .chart-box{position:relative;height:340px;}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+  }
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink-soft);
+    font-weight:700;
+    padding:0 10px 10px;
+    border-bottom:2px solid var(--line);
+  }
+  thead th.num, td.num{text-align:right;}
+  tbody td{
+    padding:11px 10px;
+    border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+  }
+  tbody td.course-name{
+    font-family:'Manrope', sans-serif;
+    font-weight:700;
+    color:var(--navy);
+    font-size:13.5px;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafbfd;}
+  .tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    padding:2px 7px;
+    border-radius:20px;
+    font-weight:600;
+    margin-left:8px;
+  }
+  .tag.high{background:var(--coral-soft); color:var(--coral);}
+  .tag.mid{background:var(--amber-soft); color:var(--amber);}
+  .tag.low{background:var(--teal-soft); color:var(--teal);}
+
+  .controls{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  select{
+    font-family:'Manrope', sans-serif;
+    font-size:13.5px;
+    font-weight:600;
+    padding:8px 12px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--navy);
+    cursor:pointer;
+  }
+  .hist-stats{
+    display:flex;
+    gap:22px;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-left:auto;
+  }
+  .hist-stats b{color:var(--navy);font-family:'IBM Plex Mono',monospace;}
+
+  footer{
+    font-size:12px;
+    color:var(--ink-soft);
+    text-align:center;
+    padding-top:8px;
+    line-height:1.6;
+  }
+
+  @media (max-width:900px){
+    .kpi-grid{grid-template-columns:repeat(3,1fr);}
+  }
+  @media (max-width:560px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    h1{font-size:24px;}
+    .wrap{padding:20px 14px 40px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">Funil comercial · Criação do lead → Venda fechada</p>
+    <h1>Quanto tempo leva até um lead virar venda?</h1>
+    <p class="sub">Análise de <span id="hdr-count">–</span> vendas fechadas, comparando o tempo de conversão entre os cursos. Base: coluna "Data de criação" até a mudança de etapa para pagamento aprovado.</p>
+  </header>
+
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <div class="callout">
+    <b>Como ler estes números:</b> a <b>média</b> é o tempo "esperado" somando tudo e dividindo pela quantidade — mas ela é puxada para cima por vendas que demoraram muito. A <b>mediana</b> mostra o valor do meio: metade das vendas foi mais rápida que ela, metade foi mais lenta — é o número mais realista do "dia a dia". O <b>desvio padrão</b> mostra o quão espalhados estão os tempos: quanto maior, menos previsível é o ciclo de vendas daquele curso.
+  </div>
+
+  <section>
+    <p class="sec-title">Tempo de conversão por curso</p>
+    <p class="sec-desc">Comparação entre média e mediana (em dias) para cada curso. A distância entre as duas barras indica o quanto vendas "fora da curva" estão distorcendo a média.</p>
+    <div class="chart-box"><canvas id="chartMean"></canvas></div>
+  </section>
+
+  <section>
+    <p class="sec-title">Tabela completa</p>
+    <p class="sec-desc">Todos os indicadores testados, por curso — ordenados por volume de vendas.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Curso</th>
+          <th class="num">Vendas</th>
+          <th class="num">Média (dias)</th>
+          <th class="num">Mediana (dias)</th>
+          <th class="num">Desvio padrão</th>
+          <th class="num">Mínimo</th>
+          <th class="num">Máximo</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <p class="sec-title">Distribuição do tempo até a venda</p>
+    <p class="sec-desc">Cada barra mostra quantas vendas caíram naquela faixa de dias. Use o filtro para ver um curso específico ou o total geral.</p>
+    <div class="controls">
+      <select id="courseFilter"></select>
+      <div class="hist-stats" id="hist-stats"></div>
+    </div>
+    <div class="chart-box"><canvas id="chartHist"></canvas></div>
+  </section>
+
+  <footer id="foot"></footer>
+
+</div>
+
+<script>
+const DATA = {"overall": {"count": 1059, "mean": 40.0, "median": 7.8, "std": 93.3, "min": 0.0, "max": 891.2}, "course_stats": [{"course": "DA", "count": 395, "mean": 49.5, "median": 8.8, "std": 105.7, "min": 0.0, "max": 771.2}, {"course": "QA", "count": 210, "mean": 28.4, "median": 7.9, "std": 74.4, "min": 0.0, "max": 733.0}, {"course": "DS", "count": 174, "mean": 34.6, "median": 5.9, "std": 75.8, "min": 0.0, "max": 564.9}, {"course": "WD", "count": 164, "mean": 39.7, "median": 7.0, "std": 99.1, "min": 0.0, "max": 741.0}, {"course": "MBA DS", "count": 85, "mean": 42.2, "median": 11.1, "std": 103.4, "min": 0.0, "max": 891.2}, {"course": "MBA DA", "count": 19, "mean": 28.4, "median": 8.9, "std": 59.2, "min": 0.2, "max": 222.6}, {"course": "MBA AI", "count": 11, "mean": 12.6, "median": 1.2, "std": 32.4, "min": 0.2, "max": 109.3}, {"course": "Software Engineer", "count": 1, "mean": 0.4, "median": 0.4, "std": 0.0, "min": 0.4, "max": 0.4}], "histogram_overall": {"0-1d": 128, "1-3d": 179, "3-7d": 189, "7-14d": 164, "14-30d": 137, "30-60d": 92, "60-90d": 46, "90-180d": 62, "180-365d": 44, "365d+": 18}, "histogram_labels": ["0-1d", "1-3d", "3-7d", "7-14d", "14-30d", "30-60d", "60-90d", "90-180d", "180-365d", "365d+"], "raw_days": {"DA": [0.6, 1.02, 3.15, 4.27, 1.98, 2.73, 13.9, 14.76, 5.73, 4.54, 11.98, 1.82, 13.16, 15.1, 13.14, 0.05, 20.17, 10.94, 7.08, 1.23, 1.19, 11.53, 2.06, 12.38, 11.25, 25.49, 23.02, 26.55, 1.14, 34.0, 10.97, 3.8, 1.0, 34.47, 2.11, 24.55, 3.11, 18.35, 1.84, 30.56, 5.11, 19.1, 1.54, 7.61, 3.65, 1.06, 34.7, 9.1, 4.48, 18.93, 3.56, 2.01, 23.42, 1.17, 11.11, 2.18, 0.51, 10.31, 17.92, 44.34, 6.76, 17.03, 1.41, 0.93, 0.52, 49.71, 7.21, 1.55, 24.73, 14.81, 12.17, 1.84, 1.13, 1.12, 10.21, 3.98, 3.43, 3.87, 20.99, 22.8, 0.58, 2.64, 0.03, 0.29, 1.76, 4.97, 0.37, 3.21, 2.29, 28.21, 8.43, 9.52, 6.36, 3.81, 4.42, 7.84, 5.1, 11.77, 2.18, 39.87, 23.54, 36.24, 1.84, 12.51, 15.15, 1.15, 9.54, 31.48, 24.97, 2.1, 19.99, 68.2, 0.7, 56.06, 12.87, 74.28, 27.4, 1.61, 1.25, 3.64, 0.89, 2.13, 24.36, 20.01, 0.09, 5.64, 29.05, 6.21, 1.21, 7.28, 35.0, 1.06, 2.94, 1.88, 3.17, 33.86, 7.25, 1.25, 6.05, 45.28, 1.14, 5.25, 7.71, 7.05, 1.25, 5.89, 7.55, 6.02, 4.11, 38.14, 1.99, 21.53, 37.82, 0.0, 45.22, 0.44, 14.85, 1.88, 6.36, 71.05, 9.63, 27.45, 4.97, 4.73, 4.73, 20.16, 17.92, 1.08, 2.34, 1.36, 7.51, 3.97, 45.19, 20.87, 9.75, 22.71, 116.08, 0.01, 5.82, 109.03, 1.16, 27.1, 66.04, 0.24, 75.82, 0.21, 0.19, 0.29, 0.13, 17.08, 1.2, 0.0, 1.46, 1.13, 7.79, 0.7, 0.74, 1.93, 8.04, 1.32, 72.77, 1.68, 2.76, 13.76, 2.99, 4.69, 10.88, 0.83, 46.3, 67.03, 5.0, 62.94, 8.36, 61.68, 7.62, 1.85, 1.05, 69.94, 1.74, 75.01, 8.94, 71.22, 3.67, 0.91, 135.9, 3.7, 72.87, 19.15, 0.31, 8.28, 145.61, 109.39, 9.16, 16.02, 2.9, 1.37, 58.55, 76.55, 5.02, 140.14, 1.13, 83.7, 22.11, 7.52, 2.45, 0.13, 3.42, 2.05, 19.9, 3.13, 3.94, 22.82, 30.86, 2.85, 1.83, 32.2, 24.21, 1.08, 32.9, 6.85, 1.07, 4.02, 3.39, 33.51, 20.3, 25.33, 6.02, 6.93, 6.77, 13.06, 104.96, 111.29, 32.62, 8.85, 42.28, 14.79, 1.85, 1.44, 95.59, 10.19, 0.24, 0.58, 1.93, 1.18, 1.25, 49.34, 0.5, 1.01, 4.43, 0.87, 8.0, 1.03, 0.97, 0.19, 0.18, 1.08, 1.16, 16.02, 0.08, 7.24, 1.46, 4.6, 9.73, 5.97, 0.81, 2.05, 2.51, 6.11, 6.12, 27.36, 3.29, 0.71, 6.94, 6.12, 12.44, 1.76, 25.84, 8.76, 0.84, 3.12, 3.12, 1.87, 0.93, 98.36, 3.76, 20.82, 16.05, 134.88, 42.79, 21.77, 27.98, 63.99, 23.46, 197.04, 45.89, 24.74, 57.8, 46.98, 199.84, 42.2, 42.24, 60.96, 157.56, 192.58, 145.85, 41.24, 132.22, 54.89, 43.12, 121.73, 52.71, 51.94, 61.13, 82.2, 66.73, 56.17, 165.62, 201.1, 219.93, 207.56, 95.22, 168.8, 179.13, 159.55, 121.85, 96.86, 240.01, 166.87, 123.74, 288.3, 253.87, 198.74, 315.05, 315.95, 226.48, 290.03, 213.12, 192.69, 246.84, 240.0, 344.86, 343.25, 344.78, 411.75, 321.01, 448.13, 341.88, 366.39, 338.32, 538.02, 628.84, 477.89, 710.17, 713.59, 771.22], "QA": [0.02, 0.68, 5.77, 0.5, 9.22, 8.07, 4.07, 6.89, 12.18, 23.95, 17.4, 26.98, 11.05, 16.43, 27.54, 31.26, 27.5, 13.36, 3.92, 5.01, 14.46, 11.92, 2.77, 1.99, 36.19, 3.6, 12.8, 0.0, 5.81, 6.99, 1.25, 2.55, 2.72, 15.6, 7.53, 48.34, 42.71, 0.24, 5.68, 7.87, 32.0, 9.34, 1.99, 25.05, 31.85, 0.21, 0.28, 30.55, 0.19, 1.69, 1.69, 8.43, 1.75, 4.98, 1.92, 7.53, 2.59, 1.72, 7.93, 8.29, 43.69, 1.12, 31.59, 15.42, 1.29, 3.91, 20.58, 2.06, 23.59, 23.8, 22.12, 0.28, 29.8, 34.16, 0.14, 0.2, 54.57, 33.38, 2.03, 16.44, 32.78, 11.83, 44.08, 35.7, 0.54, 18.52, 36.72, 35.08, 42.24, 0.73, 14.85, 4.15, 28.69, 18.72, 5.47, 2.08, 2.34, 51.18, 6.68, 1.03, 1.33, 5.71, 0.26, 22.7, 1.48, 13.6, 62.85, 10.02, 9.26, 54.69, 2.41, 18.53, 21.69, 29.84, 6.03, 4.43, 1.12, 3.11, 13.35, 3.84, 9.61, 3.77, 2.2, 66.37, 1.6, 3.75, 121.78, 2.23, 5.51, 4.1, 4.03, 73.83, 16.01, 8.49, 6.47, 0.15, 1.22, 14.12, 1.99, 0.93, 1.16, 4.03, 0.41, 7.74, 12.04, 1.16, 1.83, 7.41, 9.09, 8.03, 3.71, 16.46, 13.73, 93.44, 0.23, 31.47, 5.05, 4.03, 1.54, 2.59, 29.85, 10.55, 7.06, 2.16, 68.21, 4.78, 0.14, 0.89, 3.99, 0.72, 0.97, 5.23, 135.52, 5.64, 0.24, 53.5, 3.27, 46.66, 0.84, 33.81, 61.93, 9.14, 1.33, 0.88, 0.81, 128.08, 1.03, 7.5, 34.81, 49.02, 7.42, 15.01, 8.23, 7.25, 29.9, 31.04, 50.05, 131.25, 51.77, 218.27, 60.71, 62.36, 70.96, 118.69, 158.9, 177.0, 195.0, 215.93, 637.61, 732.99], "DS": [0.14, 3.55, 2.23, 2.34, 0.12, 5.19, 11.67, 5.16, 13.04, 0.67, 0.94, 5.23, 0.4, 4.13, 1.01, 1.09, 0.15, 0.0, 4.49, 0.5, 1.21, 2.12, 1.12, 6.98, 2.71, 7.47, 0.74, 0.03, 0.84, 2.71, 2.01, 6.41, 6.35, 3.94, 5.17, 0.91, 0.27, 2.08, 4.77, 13.25, 6.12, 4.88, 13.48, 60.27, 17.41, 5.58, 8.91, 55.32, 14.3, 6.21, 0.2, 14.48, 2.87, 1.71, 4.07, 5.14, 7.28, 29.96, 1.0, 0.56, 2.22, 6.67, 13.11, 33.91, 14.89, 1.86, 5.89, 49.88, 33.4, 3.6, 7.03, 69.38, 3.75, 22.21, 1.6, 23.21, 3.08, 53.92, 2.11, 35.32, 2.96, 3.54, 8.33, 4.58, 2.34, 0.83, 3.1, 2.4, 7.3, 85.3, 5.63, 1.97, 66.77, 0.99, 67.87, 5.82, 7.53, 7.19, 11.68, 3.36, 0.9, 16.97, 3.03, 1.72, 2.62, 4.26, 67.45, 115.66, 12.59, 27.86, 5.74, 5.66, 25.63, 27.8, 11.35, 19.19, 5.29, 110.8, 10.46, 0.05, 4.44, 33.29, 9.97, 0.0, 1.11, 10.86, 4.12, 78.11, 12.13, 0.19, 12.07, 1.06, 0.27, 3.52, 28.67, 1.36, 23.95, 48.22, 11.23, 12.26, 0.47, 1.0, 1.88, 5.04, 1.24, 4.1, 4.0, 5.13, 7.01, 9.48, 122.1, 12.36, 29.75, 140.75, 21.12, 109.74, 37.06, 113.08, 64.07, 85.47, 163.87, 110.97, 215.94, 215.04, 113.37, 222.65, 112.01, 280.12, 205.89, 234.2, 226.55, 267.48, 464.79, 564.95], "WD": [0.15, 0.81, 5.09, 3.24, 4.64, 6.94, 0.9, 0.8, 19.34, 7.95, 8.91, 7.0, 1.06, 2.33, 7.52, 5.22, 4.26, 2.26, 0.26, 0.05, 4.42, 0.67, 0.1, 7.56, 16.34, 3.26, 17.6, 6.37, 7.77, 12.28, 25.75, 0.98, 0.76, 2.1, 2.72, 22.98, 0.0, 32.65, 3.73, 1.8, 5.15, 0.08, 33.0, 5.34, 5.03, 29.0, 43.86, 5.99, 7.96, 1.08, 4.1, 2.06, 7.88, 7.02, 1.99, 14.13, 22.06, 1.95, 22.82, 0.0, 1.74, 9.34, 32.66, 0.96, 3.98, 54.86, 14.26, 7.43, 17.01, 38.5, 9.72, 12.76, 10.76, 22.94, 47.35, 5.8, 4.28, 0.1, 8.55, 6.19, 6.81, 1.75, 8.02, 5.88, 15.2, 2.0, 10.0, 4.17, 2.98, 7.81, 1.13, 5.51, 53.3, 0.35, 6.95, 0.01, 68.93, 16.09, 0.67, 1.3, 4.19, 11.26, 4.48, 8.7, 14.34, 14.98, 6.33, 26.27, 3.28, 100.05, 0.81, 14.58, 12.86, 25.37, 6.42, 1.34, 20.5, 1.32, 22.43, 0.21, 15.66, 1.69, 6.18, 0.83, 0.85, 16.76, 0.75, 3.8, 1.08, 106.8, 10.61, 162.04, 4.01, 0.8, 12.41, 1.58, 1.64, 2.95, 9.98, 3.75, 3.77, 5.17, 9.67, 39.26, 10.98, 171.16, 97.67, 209.72, 42.31, 128.93, 159.92, 175.55, 52.88, 250.07, 157.06, 215.13, 163.96, 239.87, 246.86, 261.11, 408.31, 546.93, 507.25, 740.95], "MBA DS": [2.53, 11.79, 9.87, 3.82, 4.31, 0.58, 1.14, 6.48, 8.8, 0.23, 1.07, 49.35, 2.05, 12.23, 27.66, 6.31, 6.45, 13.61, 0.98, 0.0, 66.04, 20.95, 8.01, 82.14, 34.29, 86.08, 8.18, 24.48, 25.1, 55.73, 26.42, 16.64, 7.32, 6.05, 5.07, 28.49, 97.85, 17.19, 11.1, 4.31, 96.83, 99.41, 0.44, 4.41, 25.19, 12.71, 11.02, 122.44, 11.01, 87.85, 119.21, 1.05, 24.17, 4.46, 11.33, 7.48, 135.98, 1.15, 11.53, 4.78, 0.91, 85.36, 2.12, 88.89, 4.84, 3.7, 10.16, 8.95, 8.2, 24.09, 91.08, 2.4, 5.2, 14.69, 7.91, 4.59, 10.79, 50.86, 12.09, 119.97, 66.91, 234.88, 63.05, 181.91, 891.23], "MBA DA": [0.24, 11.52, 8.12, 10.37, 11.35, 1.23, 18.99, 2.07, 4.12, 8.89, 0.2, 5.78, 7.84, 16.25, 12.2, 1.07, 34.87, 161.93, 222.63], "MBA AI": [0.22, 0.48, 0.21, 16.58, 0.86, 1.8, 0.18, 4.92, 2.71, 1.23, 109.3], "Software Engineer": [0.39]}};
+
+const fmt = (n) => {
+  if (n === null || n === undefined) return "–";
+  return n.toLocaleString('pt-BR', {minimumFractionDigits: n < 10 ? 1 : 0, maximumFractionDigits: 1});
+};
+
+// Exclude ultra-low-sample courses from main visual comparisons (kept in footnote)
+const MIN_SAMPLE = 5;
+const mainCourses = DATA.course_stats.filter(c => c.count >= MIN_SAMPLE);
+const excluded = DATA.course_stats.filter(c => c.count < MIN_SAMPLE);
+
+document.getElementById('hdr-count').textContent = DATA.overall.count.toLocaleString('pt-BR');
+
+// KPI cards
+const kpiGrid = document.getElementById('kpi-grid');
+const kpis = [
+  {label:'Vendas analisadas', value: DATA.overall.count.toLocaleString('pt-BR'), unit:''},
+  {label:'Média geral', value: fmt(DATA.overall.mean), unit:'dias', accent:true},
+  {label:'Mediana geral', value: fmt(DATA.overall.median), unit:'dias', accent:true},
+  {label:'Desvio padrão', value: fmt(DATA.overall.std), unit:'dias'},
+  {label:'Mínimo', value: fmt(DATA.overall.min), unit:'dias'},
+  {label:'Máximo', value: fmt(DATA.overall.max), unit:'dias'},
+];
+kpiGrid.innerHTML = kpis.map(k => `
+  <div class="kpi ${k.accent ? 'accent' : ''}">
+    <div class="label">${k.label}</div>
+    <div class="value">${k.value} <span>${k.unit}</span></div>
+  </div>
+`).join('');
+
+// Sort by count desc for chart & table
+const sorted = [...mainCourses].sort((a,b) => b.count - a.count);
+
+// Bar chart: mean vs median per course
+const palette = ['#14213d','#2b7a78','#3e6ae1','#c4791f','#b5473e','#6c5ce7','#0f9b8e'];
+new Chart(document.getElementById('chartMean'), {
+  type: 'bar',
+  data: {
+    labels: sorted.map(c => `${c.course} (n=${c.count})`),
+    datasets: [
+      {
+        label: 'Média',
+        data: sorted.map(c => c.mean),
+        backgroundColor: '#c4791f',
+        borderRadius: 5,
+        maxBarThickness: 34,
+      },
+      {
+        label: 'Mediana',
+        data: sorted.map(c => c.median),
+        backgroundColor: '#2b7a78',
+        borderRadius: 5,
+        maxBarThickness: 34,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', align: 'end', labels: { font: { family: 'Manrope', size: 12, weight: '600' }, boxWidth: 12, usePointStyle: true, pointStyle: 'circle' } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString('pt-BR',{maximumFractionDigits:1})} dias`
+        }
+      }
+    },
+    scales: {
+      y: { beginAtZero: true, title: { display: true, text: 'Dias até a venda', font: { family:'Manrope', size: 12 } }, grid: { color: '#eef0f4' } },
+      x: { grid: { display: false }, ticks: { font: { family: 'Manrope', size: 12, weight: '600' } } }
+    }
+  }
+});
+
+// Table
+function riskTag(std, mean){
+  if (mean === 0) return '';
+  const ratio = std / mean;
+  if (ratio >= 1.6) return '<span class="tag high">alta variação</span>';
+  if (ratio >= 1.0) return '<span class="tag mid">variação moderada</span>';
+  return '<span class="tag low">consistente</span>';
+}
+document.getElementById('table-body').innerHTML = sorted.map(c => `
+  <tr>
+    <td class="course-name">${c.course}${riskTag(c.std, c.mean)}</td>
+    <td class="num">${c.count}</td>
+    <td class="num">${fmt(c.mean)}</td>
+    <td class="num">${fmt(c.median)}</td>
+    <td class="num">${fmt(c.std)}</td>
+    <td class="num">${fmt(c.min)}</td>
+    <td class="num">${fmt(c.max)}</td>
+  </tr>
+`).join('');
+
+// Histogram section
+const courseFilter = document.getElementById('courseFilter');
+courseFilter.innerHTML = '<option value="__all__">Todos os cursos</option>' +
+  sorted.map(c => `<option value="${c.course}">${c.course} (n=${c.count})</option>`).join('');
+
+const histLabels = DATA.histogram_labels;
+function computeHist(days){
+  const bins = [0,1,3,7,14,30,60,90,180,365,100000];
+  const counts = new Array(histLabels.length).fill(0);
+  days.forEach(d => {
+    for(let i=0;i<bins.length-1;i++){
+      if(d > bins[i] && d <= bins[i+1]){ counts[i]++; break; }
+      if(d===0 && i===0){ counts[0]++; break; }
+    }
+  });
+  return counts;
+}
+
+function mean(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+function median(arr){
+  const s=[...arr].sort((a,b)=>a-b);
+  const m=Math.floor(s.length/2);
+  return s.length%2 ? s[m] : (s[m-1]+s[m])/2;
+}
+
+const histCtx = document.getElementById('chartHist');
+let histChart;
+function renderHist(courseKey){
+  let days, label;
+  if(courseKey === '__all__'){
+    days = Object.values(DATA.raw_days).flat();
+    label = 'Todos os cursos';
+  } else {
+    days = DATA.raw_days[courseKey];
+    label = courseKey;
+  }
+  const counts = computeHist(days);
+
+  document.getElementById('hist-stats').innerHTML = `
+    <span>Vendas: <b>${days.length}</b></span>
+    <span>Média: <b>${fmt(mean(days))}d</b></span>
+    <span>Mediana: <b>${fmt(median(days))}d</b></span>
+  `;
+
+  if(histChart){ histChart.destroy(); }
+  histChart = new Chart(histCtx, {
+    type: 'bar',
+    data: {
+      labels: histLabels,
+      datasets: [{
+        label: `Vendas — ${label}`,
+        data: counts,
+        backgroundColor: '#3e6ae1',
+        borderRadius: 5,
+        maxBarThickness: 48,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.parsed.y} vendas nessa faixa`
+          }
+        }
+      },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Nº de vendas', font: { family:'Manrope', size: 12 } }, grid: { color: '#eef0f4' } },
+        x: { title: { display: true, text: 'Dias entre criação do lead e a venda', font: { family:'Manrope', size: 12 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+renderHist('__all__');
+courseFilter.addEventListener('change', (e) => renderHist(e.target.value));
+
+// Footer
+const excludedNote = excluded.length
+  ? ` Cursos com menos de ${MIN_SAMPLE} vendas (${excluded.map(c=>`${c.course}: n=${c.count}`).join(', ')}) foram deixados fora das comparações principais por amostra insuficiente.`
+  : '';
+document.getElementById('foot').innerHTML = `Dashboard gerado a partir de "todos-os-negocios.csv" · Considera apenas negócios com etapa "SUCCESSFUL PAYMENT" e datas válidas de criação e venda.${excludedNote}`;
+</script>
+</body>
+</html>
